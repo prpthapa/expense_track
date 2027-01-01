@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExpenseTrack — Personal Expense Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auth Screen -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+          </svg>
+        </div>
+        <div>
+          <h1>ExpenseTrack</h1>
+          <p class="muted">Track and manage your spending effortlessly</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">Sign In</button>
+        <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" autocomplete="on">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" placeholder="you@example.com" maxlength="50" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" placeholder="Enter your password" required />
+        </div>
+        <button id="login-submit" class="btn btn-primary btn-block" type="submit">
+          Sign In
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form hidden" autocomplete="on">
+        <div class="form-group">
+          <label for="reg-username">Username</label>
+          <input id="reg-username" type="text" placeholder="e.g. alex" maxlength="50" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" placeholder="you@example.com" maxlength="50" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input id="reg-password" type="password" placeholder="Create a password" minlength="4" required />
+        </div>
+        <button id="register-submit" class="btn btn-primary btn-block" type="submit">
+          Create Account
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <button id="open-api-config-auth" class="link-btn" type="button">
+          API: <span id="auth-api-display">http://127.0.0.1:8000</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-lockup compact">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+            </svg>
+          </div>
+          <span class="brand-name">ExpenseTrack</span>
+        </div>
+        <button id="sidebar-close" class="icon-btn mobile-only" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="expenses" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="14" x="2" y="5" rx="2" />
+            <line x1="2" x2="22" y1="10" y2="10" />
+          </svg>
+          <span>Expenses</span>
+        </button>
+        <button class="nav-item" data-view="users" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Users</span>
+        </button>
+        <button class="nav-item" id="nav-settings" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>API Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div id="sidebar-avatar" class="avatar">U</div>
+          <div class="user-meta">
+            <div id="sidebar-username" class="user-name">User</div>
+            <div id="sidebar-email" class="user-email">user@example.com</div>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost btn-block" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" x2="9" y1="12" y2="12" />
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="icon-btn mobile-only" type="button" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
+          </button>
+          <div>
+            <h2 id="page-title">Expenses</h2>
+            <p id="page-subtitle" class="muted">Overview and management of all recorded expenses</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+            <svg id="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+          <button id="primary-action-btn" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Expense</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Expenses View -->
+      <section id="view-expenses" class="view-section">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Spending</span>
+            <span id="stat-total-amount" class="stat-value">Rs. 0.00</span>
+            <span class="stat-hint">All recorded expenses</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Visible Total</span>
+            <span id="stat-visible-amount" class="stat-value accent">Rs. 0.00</span>
+            <span id="stat-visible-hint" class="stat-hint">0 visible items</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Entries</span>
+            <span id="stat-total-count" class="stat-value">0</span>
+            <span class="stat-hint">Across all records</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Hidden Entries</span>
+            <span id="stat-hidden-count" class="stat-value">0</span>
+            <span class="stat-hint">Marked not visible</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="expense-search" type="search" placeholder="Search expenses by title..." />
+              <button id="clear-search" class="icon-btn-sm hidden" type="button" aria-label="Clear search">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="filter-pills" role="group" aria-label="Visibility filter">
+                <button class="pill active" data-filter="all" type="button">All</button>
+                <button class="pill" data-filter="visible" type="button">Visible</button>
+                <button class="pill" data-filter="hidden" type="button">Hidden</button>
+              </div>
+              <select id="expense-sort" class="select-input" aria-label="Sort expenses">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="amount-desc">Highest amount</option>
+                <option value="amount-asc">Lowest amount</option>
+                <option value="title-asc">Title (A–Z)</option>
+              </select>
+              <button id="refresh-expenses" class="icon-btn" type="button" title="Refresh expenses" aria-label="Refresh expenses">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Expense</th>
+                  <th>Amount</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expenses-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="expenses-loading" class="state-box hidden">
+            <div class="spinner"></div>
+            <p>Loading expenses...</p>
+          </div>
+
+          <div id="expenses-empty" class="state-box hidden">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            </div>
+            <h3 id="expenses-empty-title">No expenses yet</h3>
+            <p id="expenses-empty-desc" class="muted">Add your first expense to start tracking your spending.</p>
+            <button id="empty-add-expense" class="btn btn-primary" type="button">Add Expense</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Users View -->
+      <section id="view-users" class="view-section hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="panel-heading">
+              <h3>Registered Users</h3>
+              <span id="users-count-badge" class="badge badge-neutral">0 users</span>
+            </div>
+            <button id="refresh-users" class="icon-btn" type="button" title="Refresh users" aria-label="Refresh users">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Email</th>
+                  <th>ID</th>
+                  <th>Joined</th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="users-loading" class="state-box hidden">
+            <div class="spinner"></div>
+            <p>Loading users...</p>
+          </div>
+
+          <div id="users-empty" class="state-box hidden">
+            <h3 class="empty-title">No users found</h3>
+            <p class="muted">Create a user account to get started.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Expense Modal -->
+  <div id="expense-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="expense-modal-title">Add Expense</h3>
+        <button class="icon-btn" data-close-modal="expense-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="expense-form">
+        <input id="expense-id" type="hidden" />
+        <div class="form-group">
+          <label for="expense-title">Title</label>
+          <input id="expense-title" type="text" placeholder="e.g. Groceries" maxlength="50" required />
+        </div>
+        <div class="form-group">
+          <label for="expense-amount">Amount (Rs)</label>
+          <input id="expense-amount" type="number" step="0.01" min="0" placeholder="0.00" required />
+        </div>
+        <div class="form-group">
+          <label for="expense-description">Description</label>
+          <textarea id="expense-description" rows="3" placeholder="Brief notes about this expense..." required></textarea>
+        </div>
+        <label class="switch-row" for="expense-show">
+          <div>
+            <span class="switch-title">Show expense</span>
+            <span class="switch-desc">Include in visible totals and reports</span>
+          </div>
+          <span class="switch">
+            <input id="expense-show" type="checkbox" checked />
+            <span class="slider"></span>
+          </span>
+        </label>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="expense-modal" type="button">Cancel</button>
+          <button id="expense-save-btn" class="btn btn-primary" type="submit">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Modal -->
+  <div id="user-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="user-modal-title">Add User</h3>
+        <button class="icon-btn" data-close-modal="user-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="user-form">
+        <div class="form-group">
+          <label for="user-username">Username</label>
+          <input id="user-username" type="text" placeholder="e.g. jordan" maxlength="50" required />
+        </div>
+        <div class="form-group">
+          <label for="user-email">Email</label>
+          <input id="user-email" type="email" placeholder="jordan@example.com" maxlength="50" required />
+        </div>
+        <div class="form-group">
+          <label for="user-password">Password</label>
+          <input id="user-password" type="password" placeholder="Create a password" minlength="4" required />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="user-modal" type="button">Cancel</button>
+          <button id="user-save-btn" class="btn btn-primary" type="submit">Create User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirm-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="confirm-title">Confirm Delete</h3>
+        <button class="icon-btn" data-close-modal="confirm-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="confirm-message" class="confirm-text">Are you sure you want to delete this item? This action cannot be undone.</p>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal="confirm-modal" type="button">Cancel</button>
+        <button id="confirm-ok-btn" class="btn btn-danger" type="submit">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div id="api-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="api-modal-title">API Settings</h3>
+        <button class="icon-btn" data-close-modal="api-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="api-form">
+        <div class="form-group">
+          <label for="api-base-url">Backend Base URL</label>
+          <input id="api-base-url" type="url" placeholder="http://127.0.0.1:8000" required />
+          <small class="muted">No trailing slash. Defaults to the current origin when served by FastAPI.</small>
+        </div>
+        <div class="modal-footer">
+          <button id="api-reset-btn" class="btn btn-ghost" type="button">Reset Default</button>
+          <button class="btn btn-primary" type="submit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
