@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 import os
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker,declarative_base
+from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 load_dotenv()
 
@@ -25,5 +25,5 @@ def get_db():
         # always close the database session after use
         db.close()
 
-# creating a base class for the declarative models
-Base = declarative_base()
+class Base(DeclarativeBase):
+    pass
