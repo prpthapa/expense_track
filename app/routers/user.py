@@ -11,7 +11,7 @@ user_router = APIRouter(prefix="/users", tags=["users"])
 
 # Create a new user
 @user_router.post("/", response_model=ApiResponse)
-def create_user(user_request_dto: UserRequestDto, db: Session = Depends(get_db)):
+def create_user(user_request_dto: UserRequestDto, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     # check if username already exists
     user_check = db.query(User).filter(User.username == user_request_dto.username).first()
     if user_check:
@@ -49,7 +49,7 @@ def create_user(user_request_dto: UserRequestDto, db: Session = Depends(get_db))
 
 # Get all users
 @user_router.get("/", response_model=ApiResponse)
-def get_all_users(db: Session = Depends(get_db)):
+def get_all_users(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     users = db.query(User).all()
     return ApiResponse(
         status="success",
@@ -59,7 +59,7 @@ def get_all_users(db: Session = Depends(get_db)):
 
 # Get user by ID
 @user_router.get("/{user_id}", response_model=ApiResponse)
-def get_user(user_id: int, db: Session = Depends(get_db)):
+def get_user(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user) ):
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         return ApiResponse(
