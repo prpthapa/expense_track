@@ -1,3 +1,12 @@
-app/.env
-.venv
-.vscode
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# envirnoment variables
+.env
+
+# virtual environment
+.venv/
+
+.vscode/
