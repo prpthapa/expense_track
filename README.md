@@ -151,10 +151,3 @@ Most endpoints return a standard `ApiResponse`:
 }
 ```
 
-## Notes for Production
-
-Before deploying publicly, consider:
-
-- Moving `SECRET_KEY` in `app/core/jwt_helper.py` to an environment variable instead of hardcoding it.
-- Adding a JWT verification dependency to protect `/expense` and `/users` endpoints (currently those routes do not enforce the bearer token on the server side).
-- Restricting `allow_origins` in `app/main.py` CORS middleware instead of allowing `"*"`.
