@@ -5,6 +5,7 @@ from app.schemas.user import UserRequestDto, UserResponseDto
 from app.schemas.api_response import ApiResponse
 from app.models.user import User
 from app.core.security import hash_password
+from app.core.secure import get_current_user
 
 user_router = APIRouter(prefix="/users", tags=["users"])
 
@@ -75,7 +76,7 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
 # delete user
 
 @user_router.delete("/{user_id}", response_model=ApiResponse)
-def delete_user(user_id: int, db: Session = Depends(get_db)):
+def delete_user(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         return ApiResponse(

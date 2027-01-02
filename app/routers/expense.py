@@ -4,7 +4,8 @@ from app.core.db import get_db
 from app.schemas.expense import ExpenseRequestDto, ExpenseResponseDto
 from app.schemas.api_response import ApiResponse
 from app.models.expense import Expense
-
+from app.models.user import User
+from app.core.secure import get_current_user
 
 expense_router  = APIRouter(
     prefix="/expense",
@@ -12,12 +13,13 @@ expense_router  = APIRouter(
 )
 
 @expense_router.post("/", response_model=ApiResponse)
-def create_expense(expense_request_dto: ExpenseRequestDto, db: Session = Depends(get_db)):
+def create_expense(expense_request_dto: ExpenseRequestDto, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     new_expense = Expense(
         title=expense_request_dto.title,
         description=expense_request_dto.description,
         amount=expense_request_dto.amount,
-        show=expense_request_dto.show,      
+        show=expense_request_dto.show,   
+        user_id=current_user.id   
     )
 
     db.add(new_expense)
@@ -32,8 +34,8 @@ def create_expense(expense_request_dto: ExpenseRequestDto, db: Session = Depends
 # get all expenses
 
 @expense_router.get("/",response_model=ApiResponse)
-def get_expense(db:Session=Depends(get_db)):
-    expenses = db.query(Expense).all()
+def get_expense(db:Session=Depends(get_db), current_user: User = Depends(get_current_user)):
+    expenses = db.query(Expense).filter(Expense.id == current_user.id).all()
     return ApiResponse(
         status="success",
         message="Expenses retrieved successfully",
@@ -43,8 +45,8 @@ def get_expense(db:Session=Depends(get_db)):
 # get expense by id
 
 @expense_router.get("/{expense_id}", response_model=ApiResponse)
-def get_expense_by_id(expense_id: int, db: Session = Depends(get_db)):
-    expense = db.query(Expense).filter(Expense.id == expense_id).first()
+def get_expense_by_id(expense_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    expense = db.query(Expense).filter(Expense.id == current_user.id).first()
     if not expense:
         return ApiResponse(
             status="error",
@@ -60,8 +62,8 @@ def get_expense_by_id(expense_id: int, db: Session = Depends(get_db)):
 # update by id
 
 @expense_router.put("/{expense_id}", response_model=ApiResponse)
-def update_expense(expense_id: int, expense_request_dto: ExpenseRequestDto, db: Session = Depends(get_db)):
-    expense = db.query(Expense).filter(Expense.id == expense_id).first()
+def update_expense(expense_id: int, expense_request_dto: ExpenseRequestDto, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    expense = db.query(Expense).filter(Expense.id == current_user.id).first()
     if not expense:
         return ApiResponse(
             status="error",
@@ -83,8 +85,8 @@ def update_expense(expense_id: int, expense_request_dto: ExpenseRequestDto, db: 
 
 # delete by id
 @expense_router.delete("/{expense_id}", response_model=ApiResponse)
-def delete_expense(expense_id: int, db: Session = Depends(get_db)):
-    expense = db.query(Expense).filter(Expense.id == expense_id).first()
+def delete_expense(expense_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    expense = db.query(Expense).filter(Expense.id == current_user.id).first()
     if not expense:
         return ApiResponse(
             status="error",
@@ -101,7 +103,7 @@ def delete_expense(expense_id: int, db: Session = Depends(get_db)):
 
 # search by title
 @expense_router.get("/search/{title}", response_model=ApiResponse)
-def search_expense_by_title(title: str, db: Session = Depends(get_db)):
+def search_expense_by_title(title: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     expenses = db.query(Expense).filter(Expense.title.ilike(f"%{title}%")).all()
     if not expenses:
         return ApiResponse(
